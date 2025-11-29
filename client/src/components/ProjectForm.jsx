@@ -1,3 +1,5 @@
+// client/src/components/ProjectForm.jsx
+
 import { useState, useContext, useEffect } from 'react';
 import axios from 'axios';
 import { UserContext } from '../context/UserContext.jsx';
@@ -8,9 +10,12 @@ function ProjectForm({ onProjectAdded, projectToEdit }) {
   const [mediaUrl, setMediaUrl] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [loading, setLoading] = useState(false); // New: Loading state for form submission
+  const [loading, setLoading] = useState(false);
 
   const { user } = useContext(UserContext);
+
+  // 🔑 Define the API Base URL (Crucial for Deployment)
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
 
   useEffect(() => {
     if (projectToEdit) {
@@ -24,7 +29,7 @@ function ProjectForm({ onProjectAdded, projectToEdit }) {
     e.preventDefault();
     setError('');
     setSuccess('');
-    setLoading(true); // New: Set loading to true
+    setLoading(true);
     
     const token = localStorage.getItem('token');
     const config = {
@@ -37,21 +42,23 @@ function ProjectForm({ onProjectAdded, projectToEdit }) {
     
     try {
       if (projectToEdit) {
-        const url = `http://localhost:5000/projects/${projectToEdit._id}`;
+        // UPDATED URL: PUT Request
+        const url = `${API_BASE_URL}/projects/${projectToEdit._id}`;
         await axios.put(url, projectData, config);
         setSuccess('Project updated successfully!');
       } else {
-        const url = 'http://localhost:5000/projects/add';
+        // UPDATED URL: POST Request
+        const url = `${API_BASE_URL}/projects/add`;
         await axios.post(url, projectData, config);
         setSuccess('Project added successfully!');
       }
       setTimeout(() => {
         onProjectAdded();
-      }, 1000); // New: Delay to show success message
+      }, 1000); // Delay to show success message
     } catch (err) {
       setError('An error occurred. Please try again.');
     } finally {
-      setLoading(false); // New: Set loading to false
+      setLoading(false);
     }
   };
 

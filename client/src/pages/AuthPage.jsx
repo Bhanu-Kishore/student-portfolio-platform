@@ -15,6 +15,9 @@ function AuthPage() {
   const { user, setUser } = useContext(UserContext);
   const navigate = useNavigate();
 
+  // Deployment Fix: Define the API Base URL
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
   useEffect(() => {
     if (user) {
       if (user.role === 'admin') {
@@ -27,7 +30,9 @@ function AuthPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const url = isLogin ? 'http://localhost:5000/users/login' : 'http://localhost:5000/users/register';
+
+    const endpoint = isLogin ? '/users/login' : '/users/register';
+    const url = `${API_BASE_URL}${endpoint}`;
     
     let payload;
     if (isLogin) {
